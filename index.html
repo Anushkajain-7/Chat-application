@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Chat — Data Structures in Action</title>
+  <meta name="description" content="A real-time chat application powered by Array, Stack, LinkedList, HashMap & HashSet data structures. BTech CS project." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ═══════════════════════════════════════
+       TOPBAR
+  ═══════════════════════════════════════ -->
+  <header id="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">⚡</div>
+      <div>
+        <div class="topbar-title">DSA Chat</div>
+        <div class="topbar-subtitle">powered by foundational data structures</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="pill-badge green">● LIVE</span>
+      <span class="pill-badge accent">5 DSA Active</span>
+      <button class="btn-icon" title="Simulate Conversation" onclick="doSimulateConv()">▶</button>
+      <button class="btn-icon" title="Undo (Stack Pop)" onclick="doUndo()">↩</button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════
+       SIDEBAR — Conversations (LinkedList)
+  ═══════════════════════════════════════ -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h3>Conversations</h3>
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" placeholder="Search chats…" />
+      </div>
+    </div>
+
+    <div class="conv-list" id="conv-list">
+      <!-- rendered by renderSidebar() -->
+    </div>
+
+    <div class="sidebar-ds-tag">
+      Conversations stored in <span>LinkedList</span><br />
+      Messages indexed by <span>HashMap</span>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════
+       CHAT PANEL
+  ═══════════════════════════════════════ -->
+  <main id="chat-panel">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="avatar" style="background:#6366f120;color:#6366f1;width:34px;height:34px;font-size:16px;">⚡</div>
+        <div>
+          <div class="chat-contact-name" id="chat-contact-name">DSA Group Chat</div>
+          <div class="chat-contact-status">4 members online</div>
+        </div>
+      </div>
+      <div class="chat-header-right">
+        <button class="btn-icon" title="Delete last message" onclick="doDeleteLast()">🗑</button>
+        <button class="btn-icon" title="User joins (HashSet)" onclick="doUserJoin()">➕</button>
+        <button class="btn-icon" title="User leaves (HashSet)" onclick="doUserLeave()">➖</button>
+      </div>
+    </div>
+
+    <div id="messages-container">
+      <!-- rendered by renderMessages() -->
+    </div>
+
+    <!-- Typing Indicator -->
+    <div id="typing-indicator">
+      <div class="typing-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <span class="typing-label" id="typing-label">Alice is typing…</span>
+    </div>
+
+    <!-- Input Bar -->
+    <div id="input-bar">
+      <textarea id="msg-input" rows="1" placeholder="Type a message…  (Enter to send)"></textarea>
+      <button class="btn-send" id="btn-send" title="Send">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- ═══════════════════════════════════════
+       DSA VISUALIZER PANEL
+  ═══════════════════════════════════════ -->
+  <aside id="dsa-panel">
+    <div class="dsa-panel-header">
+      <h3>DSA Visualizer</h3>
+      <span class="pill-badge accent" style="font-size:9px;">LIVE</span>
+    </div>
+
+    <div class="dsa-scroll">
+
+      <!-- 1. ARRAY -->
+      <div class="dsa-card" id="card-array">
+        <div class="dsa-card-header">
+          <div class="dsa-card-title">
+            <div class="dsa-icon" style="background:rgba(99,102,241,.2);color:#818cf8">[ ]</div>
+            Dynamic Array
+          </div>
+          <div class="dsa-card-stats">
+            <span class="dsa-size-badge" id="array-size">n = 0</span>
+          </div>
+        </div>
+        <div class="dsa-card-body">
+          <div class="op-log cyan" id="array-op" style="display:none"></div>
+          <div class="array-viz" id="array-cells"></div>
+          <div style="margin-top:6px;font-size:9.5px;color:var(--text-muted);font-family:JetBrains Mono,monospace">
+            push O(1) &nbsp;|&nbsp; get[i] O(1) &nbsp;|&nbsp; remove O(n)
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. STACK -->
+      <div class="dsa-card" id="card-stack">
+        <div class="dsa-card-header">
+          <div class="dsa-card-title">
+            <div class="dsa-icon" style="background:rgba(52,211,153,.15);color:#34d399">⊤</div>
+            Stack (LIFO)
+          </div>
+          <div class="dsa-card-stats">
+            <span class="dsa-size-badge" id="stack-size">n = 0</span>
+          </div>
+        </div>
+        <div class="dsa-card-body">
+          <div class="op-log green" id="stack-op" style="display:none"></div>
+          <div class="stack-viz" id="stack-frames"></div>
+          <div style="margin-top:6px;font-size:9.5px;color:var(--text-muted);font-family:JetBrains Mono,monospace">
+            push O(1) &nbsp;|&nbsp; pop O(1) &nbsp;|&nbsp; peek O(1)
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. LINKED LIST -->
+      <div class="dsa-card" id="card-ll">
+        <div class="dsa-card-header">
+          <div class="dsa-card-title">
+            <div class="dsa-icon" style="background:rgba(34,211,238,.15);color:#22d3ee">↔</div>
+            Linked List
+          </div>
+          <div class="dsa-card-stats">
+            <span class="dsa-size-badge" id="ll-size">n = 0</span>
+          </div>
+        </div>
+        <div class="dsa-card-body">
+          <div class="op-log cyan" id="ll-op" style="display:none"></div>
+          <div class="ll-viz" id="ll-nodes"></div>
+          <div style="margin-top:6px;font-size:9.5px;color:var(--text-muted);font-family:JetBrains Mono,monospace">
+            append O(1) &nbsp;|&nbsp; delete O(n) &nbsp;|&nbsp; traverse O(n)
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. HASH MAP -->
+      <div class="dsa-card" id="card-hm">
+        <div class="dsa-card-header">
+          <div class="dsa-card-title">
+            <div class="dsa-icon" style="background:rgba(245,158,11,.12);color:#f59e0b">{}</div>
+            Hash Map
+          </div>
+          <div class="dsa-card-stats">
+            <span class="dsa-size-badge" id="hm-size">n = 0</span>
+          </div>
+        </div>
+        <div class="dsa-card-body">
+          <div class="op-log orange" id="hm-op" style="display:none"></div>
+          <div class="hm-viz" id="hm-buckets"></div>
+          <div class="hm-lf" id="hm-lf"></div>
+          <div style="margin-top:4px;font-size:9.5px;color:var(--text-muted);font-family:JetBrains Mono,monospace">
+            set O(1)avg &nbsp;|&nbsp; get O(1)avg &nbsp;|&nbsp; chaining collision
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. HASH SET -->
+      <div class="dsa-card" id="card-hs">
+        <div class="dsa-card-header">
+          <div class="dsa-card-title">
+            <div class="dsa-icon" style="background:rgba(167,139,250,.15);color:#a78bfa">∈</div>
+            Hash Set
+          </div>
+          <div class="dsa-card-stats">
+            <span class="dsa-size-badge" id="hs-size">n = 0</span>
+          </div>
+        </div>
+        <div class="dsa-card-body">
+          <div class="op-log cyan" id="hs-op" style="display:none"></div>
+          <div class="hs-viz" id="hs-items"></div>
+          <div style="margin-top:6px;font-size:9.5px;color:var(--text-muted);font-family:JetBrains Mono,monospace">
+            add O(1)avg &nbsp;|&nbsp; has O(1)avg &nbsp;|&nbsp; unique only
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dsa-scroll -->
+
+    <!-- Action buttons -->
+    <div class="user-actions">
+      <div class="ua-label">Trigger DSA Operations</div>
+      <div class="ua-row">
+        <button class="btn-action info"    onclick="doSimulateConv()">▶ Simulate</button>
+        <button class="btn-action danger"  onclick="doUndo()">↩ Stack Pop</button>
+      </div>
+      <div class="ua-row">
+        <button class="btn-action success" onclick="doUserJoin()">➕ Join (HashSet)</button>
+        <button class="btn-action danger"  onclick="doUserLeave()">➖ Leave (HashSet)</button>
+      </div>
+      <div class="ua-row">
+        <button class="btn-action danger"  onclick="doDeleteLast()">🗑 Delete Last Msg</button>
+      </div>
+    </div>
+
+  </aside>
+
+</div><!-- /#app -->
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Scripts (order matters: DSA → Engine → App) -->
+<script src="datastructures.js"></script>
+<script src="chatEngine.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

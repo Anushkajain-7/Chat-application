@@ -1,0 +1,12 @@
+# Node (if added later)
+node_modules/
+
+# Logs
+logs/
+*.log
+
+# macOS
+.DS_Store
+
+# Environment
+.env
